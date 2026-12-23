@@ -1,4 +1,4 @@
-# Générateur et testeur de mots de passe
+rr# Générateur et testeur de mots de passe
 
 ## Contexte du projet
 Projet pour TP numerique 3 Git et GitHub.
@@ -13,6 +13,9 @@ Projet pour TP numerique 3 Git et GitHub.
 - Évaluation de la robustesse d'un mot de passe avec un score sur 6 et des conseils d'amélioration.
 - Interface interactive en ligne de commande avec gestion basique des erreurs.
 
+
 ## Technologies utilisées
 - Python 3 (`secrets`, `string`, `re`)
 - Git & GitHub
+## Test
+- 12/23/2026
