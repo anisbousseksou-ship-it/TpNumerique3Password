@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TP CN3 - Mots de passe</title>
+</head>
+<body>
+  <h1>Générateur et testeur de mots de passe</h1>
+
+  <label>Longueur : <input id="longueur" type="number" value="12" min="4" max="64" /></label><br />
+  <label><input id="maj" type="checkbox" checked /> Majuscules</label><br />
+  <label><input id="chiffres" type="checkbox" checked /> Chiffres</label><br />
+  <label><input id="symboles" type="checkbox" checked /> Symboles</label><br />
+  <button id="btn-generer" type="button">Générer</button>
+
+  <p>Résultat : <strong id="resultat">-</strong></p>
+
+  <label>Tester un mot de passe : <input id="test-mdp" type="text" /></label>
+  <button id="btn-tester" type="button">Tester</button>
+  <p id="robustesse"></p>
+
+  <script src="generator.js"></script>
+  <script src="checker.js"></script>
+  <script>
+    document.getElementById("btn-generer").addEventListener("click", () => {
+      const longueur = Number(document.getElementById("longueur").value);
+      const mdp = genererMotDePasse(longueur, {
+        majuscules: document.getElementById("maj").checked,
+        chiffres: document.getElementById("chiffres").checked,
+        symboles: document.getElementById("symboles").checked,
+      });
+      document.getElementById("resultat").textContent = mdp;
+    });
+
+    document.getElementById("btn-tester").addEventListener("click", () => {
+      const mdp = document.getElementById("test-mdp").value;
+      const res = evaluerRobustesse(mdp);
+      document.getElementById("robustesse").textContent =
+        `Niveau : ${res.niveau} (${res.score}/${res.maxScore})`;
+    });
+  </script>
+</body>
+</html>
