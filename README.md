@@ -1,4 +1,4 @@
-rr# Générateur et testeur de mots de passe
+# Générateur et testeur de mots de passe
 
 ## Contexte du projet
 Projet pour TP numerique 3 Git et GitHub.
