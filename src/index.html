@@ -3,41 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TP CN3 - Mots de passe</title>
+  <title>Générateur &amp; Évaluateur de mots de passe</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; }
+    .row { margin: 12px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="text"] { flex: 1; padding: 8px; font-size: 16px; }
+    input[type="number"] { width: 72px; padding: 6px; }
+    button { padding: 8px 14px; cursor: pointer; }
+    #result { margin-top: 12px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+  </style>
 </head>
 <body>
-  <h1>Générateur et testeur de mots de passe</h1>
+  <h1>Générateur &amp; Évaluateur de mots de passe</h1>
 
-  <label>Longueur : <input id="longueur" type="number" value="12" min="4" max="64" /></label><br />
-  <label><input id="maj" type="checkbox" checked /> Majuscules</label><br />
-  <label><input id="chiffres" type="checkbox" checked /> Chiffres</label><br />
-  <label><input id="symboles" type="checkbox" checked /> Symboles</label><br />
-  <button id="btn-generer" type="button">Générer</button>
+  <div class="row">
+    <label for="length">Longueur :</label>
+    <input id="length" type="number" min="4" max="64" value="16" />
+    <label><input id="upper" type="checkbox" checked /> Majuscules</label>
+    <label><input id="digits" type="checkbox" checked /> Chiffres</label>
+    <label><input id="symbols" type="checkbox" checked /> Symboles</label>
+  </div>
 
-  <p>Résultat : <strong id="resultat">-</strong></p>
+  <div class="row">
+    <input id="password" type="text" placeholder="Entre ou génère un mot de passe" />
+    <button id="btn-generate" type="button">Générer</button>
+    <button id="btn-check" type="button">Évaluer</button>
+  </div>
 
-  <label>Tester un mot de passe : <input id="test-mdp" type="text" /></label>
-  <button id="btn-tester" type="button">Tester</button>
-  <p id="robustesse"></p>
+  <div id="result">En attente d'une action.</div>
 
-  <script src="generator.js"></script>
-  <script src="checker.js"></script>
   <script>
-    document.getElementById("btn-generer").addEventListener("click", () => {
-      const longueur = Number(document.getElementById("longueur").value);
-      const mdp = genererMotDePasse(longueur, {
-        majuscules: document.getElementById("maj").checked,
-        chiffres: document.getElementById("chiffres").checked,
-        symboles: document.getElementById("symboles").checked,
-      });
-      document.getElementById("resultat").textContent = mdp;
-    });
+    function generatePassword() {
+      const length = Math.max(4, Math.min(64, Number(document.getElementById("length").value) || 16));
+      const useUpper = document.getElementById("upper").checked;
+      const useDigits = document.getElementById("digits").checked;
+      const useSymbols = document.getElementById("symbols").checked;
 
-    document.getElementById("btn-tester").addEventListener("click", () => {
-      const mdp = document.getElementById("test-mdp").value;
-      const res = evaluerRobustesse(mdp);
-      document.getElementById("robustesse").textContent =
-        `Niveau : ${res.niveau} (${res.score}/${res.maxScore})`;
+      const lower = "abcdefghijklmnopqrstuvwxyz";
+      const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const digits = "0123456789";
+      const symbols = "!@#$%^&*()-_=+[]{};:,.<>?";
+
+      let pool = lower;
+      const required = [];
+
+      if (useUpper) {
+        pool += upper;
+        required.push(upper[Math.floor(Math.random() * upper.length)]);
+      }
+      if (useDigits) {
+        pool += digits;
+        required.push(digits[Math.floor(Math.random() * digits.length)]);
+      }
+      if (useSymbols) {
+        pool += symbols;
+        required.push(symbols[Math.floor(Math.random() * symbols.length)]);
+      }
+
+      const chars = [...required];
+      while (chars.length < length) {
+        chars.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
+
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+
+      const pwd = chars.join("");
+      document.getElementById("password").value = pwd;
+      evaluatePassword(pwd);
+    }
+
+    function evaluatePassword(pwd) {
+      let score = 0;
+      if (pwd.length >= 8) score++;
+      if (pwd.length >= 12) score++;
+      if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) score++;
+      if (/\d/.test(pwd)) score++;
+      if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+      let label = "Faible";
+      if (score >= 4) label = "Fort";
+      else if (score >= 2) label = "Moyen";
+
+      document.getElementById("result").textContent =
+        `Robustesse : ${label} (score ${score}/5, longueur ${pwd.length})`;
+    }
+
+    document.getElementById("btn-generate").addEventListener("click", generatePassword);
+    document.getElementById("btn-check").addEventListener("click", () => {
+      evaluatePassword(document.getElementById("password").value);
     });
   </script>
 </body>
